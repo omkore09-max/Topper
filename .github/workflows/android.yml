@@ -32,10 +32,12 @@ jobs:
         run: |
           mkdir -p lib
           cp main.dart lib/main.dart
+        
         run: |
           mkdir -p lib
           cp main.dart lib/main.dart
           flutter create --platforms=android --project-name personalom .
+      
       - name: Get Flutter packages
         run: flutter pub get
 
