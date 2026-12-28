@@ -98,7 +98,10 @@ class HomePage extends StatelessWidget {
           Text('PERSONALOM', style: TextStyle(letterSpacing: 2.2, fontWeight: FontWeight.w900, fontSize: 17)),
           Text('Your medical study space', style: TextStyle(color: muted, fontSize: 11)),
         ]),
-        const Spacer(), const CircleAvatar(backgroundColor: panel2, child: Icon(Icons.notifications_none_rounded)),
+        const Spacer(), GestureDetector(
+          onTap: () => openFeature(context, 'Notifications'),
+          child: const CircleAvatar(backgroundColor: panel2, child: Icon(Icons.notifications_none_rounded)),
+        ),
       ]),
       const SizedBox(height: 26),
       const Text('Good evening, Om 👋', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
@@ -167,13 +170,158 @@ class HomePage extends StatelessWidget {
   }
 }
 
+const Map<String, List<List<String>>> flashData = {
+ "General Medicine": [["Drug of choice in anaphylaxis","IM adrenaline"],["Test of choice to confirm H. pylori eradication","Urea breath test (or stool antigen)"],["Triad of normal pressure hydrocephalus","Gait disturbance, dementia, urinary incontinence"]],
+ "General Surgery": [["Commonest cause of small bowel obstruction in adults","Postoperative adhesions"],["Parkland formula (first 24 h)","4 mL x kg x %TBSA, half in first 8 h from burn"],["Charcot triad","Fever, jaundice, right upper quadrant pain"]],
+ "Obstetrics & Gynaecology": [["Drug of choice for eclamptic seizures","Magnesium sulfate"],["Antidote for magnesium toxicity","Calcium gluconate"],["Commonest cause of primary PPH","Uterine atony"]],
+ "Pediatrics": [["Social smile appears at","About 2 months"],["Commonest cause of bronchiolitis","Respiratory syncytial virus"],["Birth weight triples by","1 year"]],
+ "Orthopedics": [["Nerve injured in mid-shaft humerus fracture","Radial nerve"],["Commonest carpal bone fractured","Scaphoid"],["Earliest sign of compartment syndrome","Pain out of proportion, worse on passive stretch"]],
+ "Ophthalmology": [["Cherry red spot with sudden painless vision loss","Central retinal artery occlusion"],["Commonest cause of reversible blindness","Cataract"],["Dendritic corneal ulcer","Herpes simplex keratitis"]],
+ "ENT": [["Rinne negative on the right means","Conductive loss on right (or severe sensorineural false negative)"],["Commonest site of epistaxis","Little area (Kiesselbach plexus)"],["Triad of Meniere disease","Vertigo, tinnitus, fluctuating hearing loss"]],
+ "Dermatology": [["Auspitz sign","Psoriasis"],["Nikolsky sign positive","Pemphigus vulgaris"],["Drug of choice for scabies","Permethrin 5% cream"]],
+ "Psychiatry": [["First-line drug class for OCD","SSRIs"],["Drug for treatment-resistant schizophrenia","Clozapine"],["Antidote for benzodiazepine overdose","Flumazenil (use cautiously: seizure risk)"]],
+ "Anesthesiology": [["Drug for malignant hyperthermia","Dantrolene"],["Mallampati class I shows","Soft palate, fauces, uvula, pillars"],["Induction agent that raises blood pressure","Ketamine"]],
+ "Radiology": [["Investigation of choice in acute head injury","Non-contrast CT"],["Investigation of choice for gallstones","Ultrasound"],["Coffee bean sign","Sigmoid volvulus"]],
+};
+const Map<String, List<List<String>>> mcqData = {
+ "General Medicine": [["A patient on spironolactone has tall T waves and wide QRS. First drug?","IV calcium gluconate","Oral binder","IV furosemide","Salbutamol","Calcium protects the myocardium first; it does not lower potassium."],["A diabetic has ketoacidosis with K+ 2.9 mmol/L. Next step?","Fluids and potassium before insulin","Insulin bolus","Bicarbonate","Phosphate only","Insulin drives K+ into cells; hold it until K+ is at least 3.3."]],
+ "General Surgery": [["Trauma: absent breath sounds, tracheal shift, hypotension. Next step?","Immediate needle or finger decompression","Chest X-ray","CT chest","Pericardiocentesis","Tension pneumothorax is a clinical diagnosis."],["Commonest type of thyroid cancer?","Papillary","Follicular","Medullary","Anaplastic","Papillary carcinoma is commonest and has a good prognosis."]],
+ "Obstetrics & Gynaecology": [["After delivery the uterus is soft and bleeding is heavy. First-line management?","Uterine massage and oxytocin","Hysterectomy","Internal iliac ligation","Observation","Atony is treated first with massage and uterotonics."],["Commonest site of ectopic pregnancy?","Ampulla of fallopian tube","Isthmus","Ovary","Cervix","Most tubal ectopics are ampullary."]],
+ "Pediatrics": [["Newborn not breathing after drying and stimulation. Next step?","Positive pressure ventilation","Chest compressions","IV adrenaline","Free-flow oxygen only","Effective ventilation is the key step in neonatal resuscitation."],["A 9-month-old has currant jelly stool and a sausage-shaped mass. Diagnosis?","Intussusception","Hirschsprung disease","Pyloric stenosis","Meckel diverticulitis","Classic presentation; ultrasound shows a target sign."]],
+ "Orthopedics": [["Fall on outstretched hand with tenderness in the anatomical snuffbox. Likely fracture?","Scaphoid","Lunate","Triquetrum","Hamate","Immobilise even if the first X-ray is normal."],["An elderly patient has a short, externally rotated leg after a fall. Likely?","Fracture neck of femur or intertrochanteric","Posterior hip dislocation","Patellar fracture","Ankle sprain","Posterior dislocation gives internal rotation."]],
+ "Ophthalmology": [["Painful red eye, halos, mid-dilated fixed pupil. Diagnosis?","Acute angle closure glaucoma","Anterior uveitis","Conjunctivitis","Retinal detachment","Lower the intraocular pressure urgently."],["Flashes, floaters and a curtain across vision suggest?","Retinal detachment","Cataract","Keratoconus","Glaucoma","Needs urgent ophthalmic review."]],
+ "ENT": [["Weber lateralises to the left, Rinne negative on the left. Loss is?","Left conductive","Left sensorineural","Right conductive","Normal","Weber goes to the side with conductive loss."],["Brief vertigo on turning in bed; diagnostic test?","Dix-Hallpike","Caloric test","Romberg","Tympanometry","It diagnoses posterior canal BPPV."]],
+ "Dermatology": [["Tense subepidermal blisters in an elderly patient suggest?","Bullous pemphigoid","Pemphigus vulgaris","Impetigo","Psoriasis","Pemphigus blisters are flaccid and intraepidermal."],["Hypopigmented anaesthetic patch with a thickened nerve suggests?","Leprosy","Vitiligo","Tinea versicolor","Pityriasis alba","Sensory loss is the clue."]],
+ "Psychiatry": [["Confused alcoholic with ataxia and ophthalmoplegia. Give first?","Thiamine","Glucose alone","Haloperidol","Naltrexone","Wernicke encephalopathy: thiamine before or with glucose."],["Important blood monitoring with clozapine?","Absolute neutrophil count","Platelets only","Serum sodium only","Prothrombin time","Risk of agranulocytosis."]],
+ "Anesthesiology": [["Most reliable confirmation of tracheal intubation?","Sustained waveform capnography","Chest rise","Breath sounds","Tube misting","Persistent ETCO2 trace confirms tracheal placement."],["Which relaxant can cause hyperkalemia in burns?","Succinylcholine","Rocuronium","Atracurium","Vecuronium","Upregulated receptors release excess potassium."]],
+ "Radiology": [["Biconvex hyperdensity on head CT indicates?","Extradural haematoma","Subdural haematoma","Subarachnoid haemorrhage","Infarct","Subdural bleeds are crescentic."],["Best test for early acute ischaemic stroke?","Diffusion-weighted MRI","Plain skull X-ray","Ultrasound","PET","DWI shows restriction within minutes."]],
+};
+
+class Verdict extends StatelessWidget {
+  final bool right;
+  final String answer;
+  const Verdict({required this.right, required this.answer, super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Text(right ? 'CORRECT: $answer' : 'WRONG. Correct answer: $answer',
+      style: TextStyle(color: right ? Colors.green.shade800 : Colors.red.shade800, fontWeight: FontWeight.w900, fontSize: 16)),
+  );
+}
+
+class PickPage extends StatelessWidget {
+  final bool flash;
+  const PickPage({required this.flash, super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(flash ? 'Flashcards' : 'PYQ-style MCQs')),
+    body: ListView(children: [
+      for (final n in flashData.keys)
+        ListTile(title: Text(n), trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StudyPage(subject: n, flash: flash)))),
+    ]),
+  );
+}
+
+class StudyPage extends StatefulWidget {
+  final String subject;
+  final bool flash;
+  const StudyPage({required this.subject, required this.flash, super.key});
+  @override
+  State<StudyPage> createState() => _StudyPageState();
+}
+
+class _StudyPageState extends State<StudyPage> {
+  int i = 0;
+  String? picked;
+  bool shown = false;
+  List<String> options = [];
+
+  List<List<String>> get items => (widget.flash ? flashData : mcqData)[widget.subject]!;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  void load() {
+    picked = null;
+    shown = false;
+    if (!widget.flash) options = items[i].sublist(1, 5)..shuffle();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = items[i];
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.subject)),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        Text('${i + 1} / ${items.length}'),
+        const SizedBox(height: 12),
+        Text(item[0], style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 16),
+        if (widget.flash)
+          shown ? InfoPanel(title: 'Answer', body: item[1])
+                : FilledButton(onPressed: () => setState(() => shown = true), child: const Text('Show answer'))
+        else ...[
+          for (final o in options)
+            Card(
+              color: picked == null ? panel : o == item[1] ? Colors.green.shade100 : o == picked ? Colors.red.shade100 : panel,
+              child: ListTile(title: Text(o, style: TextStyle(fontWeight: picked != null && (o == item[1] || o == picked) ? FontWeight.w900 : FontWeight.normal, color: picked == null ? null : o == item[1] ? Colors.green.shade900 : o == picked ? Colors.red.shade900 : null)), onTap: picked == null ? () => setState(() => picked = o) : null),
+            ),
+          if (picked != null) ...[
+            Verdict(right: picked == item[1], answer: item[1]),
+            InfoPanel(title: 'Explanation', body: item[5], bold: true),
+          ],
+        ],
+        const SizedBox(height: 16),
+        OutlinedButton(
+          onPressed: () => setState(() { i = (i + 1) % items.length; load(); }),
+          child: const Text('Next'),
+        ),
+      ]),
+    );
+  }
+}
+
+void openFeature(BuildContext context, String name, [String? subject]) {
+  final Widget page;
+  final isFlash = name == 'Flashcards';
+  if (isFlash || name == 'PYQ practice' || name == 'PYQs + clinical scenarios') {
+    page = subject != null && flashData.containsKey(subject)
+        ? StudyPage(subject: subject, flash: isFlash)
+        : PickPage(flash: isFlash);
+  } else if (name == 'Daily MCQs' || name == 'MCQ practice + clinical scenarios') {
+    page = const DailyTargetPage();
+  } else if (name == 'Medicine') {
+    page = const SubjectDetailPage(subject: 'General Medicine');
+  } else if (name == 'Pathology' || name == 'Pharmacology') {
+    page = SubjectDetailPage(subject: name);
+  } else if (name == 'VIEW ALL' || name == 'MY SUBJECTS') {
+    page = Scaffold(
+      appBar: AppBar(backgroundColor: bg),
+      body: const LearnPage(),
+    );
+  } else {
+    page = Scaffold(
+      appBar: AppBar(title: Text(name), backgroundColor: bg),
+      body: const Center(child: Text('Coming soon: no content added yet.')),
+    );
+  }
+  Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+}
+
 class SectionTitle extends StatelessWidget {
   final String title, action;
   const SectionTitle(this.title, {required this.action, super.key});
   @override
   Widget build(BuildContext context) => Row(children: [
     Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-    const Spacer(), Text(action, style: const TextStyle(color: accent, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.bold)),
+    const Spacer(), GestureDetector(
+      onTap: () => openFeature(context, action),
+      child: Text(action, style: const TextStyle(color: accent, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.bold)),
+    ),
   ]);
 }
 
@@ -181,7 +329,13 @@ class QuickTile extends StatelessWidget {
   final IconData icon; final String title, subtitle; final Color color;
   const QuickTile({required this.icon, required this.title, required this.subtitle, required this.color, super.key});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => openFeature(context, title),
+    child: _card(context),
+  );
+
+  Widget _card(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18), border: Border.all(color: Color(0xFF222222).withOpacity(.08))),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -196,7 +350,13 @@ class SubjectTile extends StatelessWidget {
   final String name, detail; final double progress; final IconData icon;
   const SubjectTile({required this.name, required this.detail, required this.progress, required this.icon, super.key});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => openFeature(context, name),
+    child: _card(context),
+  );
+
+  Widget _card(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)),
     child: Row(children: [
@@ -260,10 +420,16 @@ class GroupHeading extends StatelessWidget {
 }
 
 class ModuleCard extends StatelessWidget {
-  final IconData icon; final String title, subtitle;
-  const ModuleCard({required this.icon, required this.title, required this.subtitle, super.key});
+  final IconData icon; final String title, subtitle; final String? subject;
+  const ModuleCard({required this.icon, required this.title, required this.subtitle, this.subject, super.key});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => openFeature(context, title, subject),
+    child: _card(context),
+  );
+
+  Widget _card(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15), border: Border.all(color: accent.withOpacity(.18))),
     child: Row(children: [
@@ -395,18 +561,19 @@ class _DailyTargetPageState extends State<DailyTargetPage> {
         ...List.generate(options.length, (i) => GestureDetector(
           onTap: revealed ? null : () => setState(() => selected = i),
           child: Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14), decoration: BoxDecoration(
-            color: revealed && i == answer ? accent.withOpacity(.18) : selected == i ? accent.withOpacity(.12) : panel,
+            color: revealed && i == answer ? Colors.green.shade100 : revealed && selected == i ? Colors.red.shade100 : selected == i ? accent.withOpacity(.12) : panel,
             borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: revealed && i == answer ? accent : selected == i ? accent : Colors.transparent),
+            border: Border.all(color: revealed && i == answer ? Colors.green : revealed && selected == i ? Colors.red : selected == i ? accent : Colors.transparent, width: 2),
           ), child: Row(children: [
-            Expanded(child: Text(options[i], style: const TextStyle(fontSize: 13))),
-            if (revealed && i == answer) const Icon(Icons.check_circle_rounded, color: accent),
+            Expanded(child: Text(options[i], style: TextStyle(fontSize: 13, fontWeight: revealed && (i == answer || i == selected) ? FontWeight.w900 : FontWeight.normal))),
+            if (revealed && i == answer) const Icon(Icons.check_circle_rounded, color: Colors.green),
             if (revealed && selected == i && i != answer) const Icon(Icons.cancel_rounded, color: Colors.redAccent),
           ])),
         )),
         if (revealed) ...[
           const SizedBox(height: 8),
-          InfoPanel(title: 'Concept explained', body: q['explanation'] as String),
+          Verdict(right: selected == answer, answer: options[answer]),
+          InfoPanel(title: 'Concept explained', body: q['explanation'] as String, bold: true),
           InfoPanel(title: 'Related concepts to revise', body: q['surrounding'] as String),
           InfoPanel(title: 'Must-know information', body: q['must'] as String),
         ],
@@ -461,14 +628,15 @@ class _TargetStat extends StatelessWidget {
 
 class InfoPanel extends StatelessWidget {
   final String title, body;
-  const InfoPanel({required this.title, required this.body, super.key});
+  final bool bold;
+  const InfoPanel({required this.title, required this.body, this.bold = false, super.key});
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(14)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(color: accent, fontWeight: FontWeight.bold, fontSize: 12)),
-      const SizedBox(height: 6), Text(body, style: const TextStyle(fontSize: 12, height: 1.5)),
+      const SizedBox(height: 6), Text(body, style: TextStyle(fontSize: 13, height: 1.5, fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
     ]),
   );
 }
@@ -506,9 +674,9 @@ class SubjectDetailPage extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Text('${topics.length} topic groups', style: const TextStyle(color: muted)),
         const SizedBox(height: 14),
-        const ModuleCard(icon: Icons.style_rounded, title: 'Flashcards', subtitle: 'Topic-linked recall cards'),
-        const ModuleCard(icon: Icons.account_tree_rounded, title: 'Flowchart notes', subtitle: 'Topic-linked concise notes'),
-        const ModuleCard(icon: Icons.quiz_rounded, title: 'PYQs + clinical scenarios', subtitle: 'Questions with related concepts and must-know points'),
+        ModuleCard(subject: subject, icon: Icons.style_rounded, title: 'Flashcards', subtitle: 'Topic-linked recall cards'),
+        ModuleCard(subject: subject, icon: Icons.account_tree_rounded, title: 'Flowchart notes', subtitle: 'Topic-linked concise notes'),
+        ModuleCard(subject: subject, icon: Icons.quiz_rounded, title: 'PYQs + clinical scenarios', subtitle: 'Questions with related concepts and must-know points'),
         const SizedBox(height: 16),
         ...topics.map((topic) => Container(
           margin: const EdgeInsets.only(bottom: 8),
@@ -536,8 +704,8 @@ class TopicDetailPage extends StatelessWidget {
       const SizedBox(height: 7),
       Text(topic, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
       const SizedBox(height: 18),
-      const ModuleCard(icon: Icons.style_rounded, title: 'Flashcards', subtitle: 'Cards for this topic'),
-      const ModuleCard(icon: Icons.account_tree_rounded, title: 'Flowchart notes', subtitle: 'Core concept maps and revision pathways'),
+      ModuleCard(subject: subject, icon: Icons.style_rounded, title: 'Flashcards', subtitle: 'Cards for this topic'),
+      ModuleCard(subject: subject, icon: Icons.account_tree_rounded, title: 'Flowchart notes', subtitle: 'Core concept maps and revision pathways'),
       const SizedBox(height: 16),
       const InfoPanel(title: 'Topic-wise PYQs', body: 'This section is reserved for verified previous-year questions tagged to this topic, with exam/year provenance, answer keys and explanations. The current prototype does not yet contain a verified PYQ database.'),
       const InfoPanel(title: 'Surrounding concepts', body: 'Related anatomy, physiology, pathology, pharmacology, investigations, differential diagnoses and management links should be shown here so that each PYQ becomes a connected learning opportunity.'),
@@ -568,11 +736,14 @@ class _PracticePageState extends State<PracticePage> {
       ...List.generate(options.length, (i) => GestureDetector(
         onTap: submitted ? null : () => setState(() => selected = i),
         child: Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(13), decoration: BoxDecoration(
-          color: submitted && i == 2 ? accent.withOpacity(.13) : selected == i ? Colors.white.withOpacity(.08) : panel2,
-          borderRadius: BorderRadius.circular(12), border: Border.all(color: submitted && i == 2 ? accent : selected == i ? accent : Colors.transparent),
-        ), child: Row(children: [Expanded(child: Text(options[i], style: const TextStyle(fontSize: 13))), if (submitted && i == 2) const Icon(Icons.check_circle, color: accent, size: 18)])),
+          color: submitted && i == 2 ? Colors.green.shade100 : submitted && selected == i ? Colors.red.shade100 : selected == i ? Colors.white : panel2,
+          borderRadius: BorderRadius.circular(12), border: Border.all(color: submitted && i == 2 ? Colors.green : submitted && selected == i ? Colors.red : selected == i ? accent : Colors.transparent, width: 2),
+        ), child: Row(children: [Expanded(child: Text(options[i], style: TextStyle(fontSize: 13, fontWeight: submitted && (i == 2 || i == selected) ? FontWeight.w900 : FontWeight.normal))), if (submitted && i == 2) const Icon(Icons.check_circle, color: Colors.green, size: 18)])),
       )),
-      if (submitted) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Correct answer: Anti-Scl-70 (topoisomerase I). It is associated with diffuse cutaneous systemic sclerosis and interstitial lung disease.', style: TextStyle(color: accent, height: 1.4))),
+      if (submitted) ...[
+        Verdict(right: selected == 2, answer: options[2]),
+        const InfoPanel(title: 'Explanation', body: 'Anti-Scl-70 (topoisomerase I) is associated with diffuse cutaneous systemic sclerosis and interstitial lung disease.', bold: true),
+      ],
       const SizedBox(height: 8),
       FilledButton(onPressed: selected == null ? null : () => setState(() => submitted = !submitted), child: Text(submitted ? 'Try again' : 'Check answer')),
     ])),
@@ -643,7 +814,13 @@ class FeatureRow extends StatelessWidget {
   final IconData icon; final String title, desc;
   const FeatureRow({required this.icon, required this.title, required this.desc, super.key});
   @override
-  Widget build(BuildContext context) => Container(margin: const EdgeInsets.only(bottom: 11), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)), child: Row(children: [
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => openFeature(context, title),
+    child: _card(context),
+  );
+
+  Widget _card(BuildContext context) => Container(margin: const EdgeInsets.only(bottom: 11), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)), child: Row(children: [
     Container(width: 42, height: 42, decoration: BoxDecoration(color: accent.withOpacity(.1), borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: accent)),
     const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 3), Text(desc, style: const TextStyle(color: muted, fontSize: 11))])),
     const Icon(Icons.chevron_right_rounded, color: muted),
